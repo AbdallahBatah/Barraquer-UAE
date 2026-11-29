@@ -14,6 +14,8 @@ Designed by Relevancy Agency.
 | `support.js` | The page runtime that renders the `.dc.html` page format. Required by every page. |
 | `bq-i18n.js` | The English / Arabic language switch: translation, right-to-left layout and Arabic typography. |
 | `bq-ar.js` | The Arabic dictionary used by the language switch, plus the map that links condition names to their pages. |
+| `admin.html`, `A-*.dc.html` | The admin panel (CMS) prototype: 23 screens for pages, doctors, specialties and conditions, news, media, SEO, appointment requests, site settings, users and roles, plus a developer handoff screen. |
+| `bq-assets.js` | Maps image IDs used by the admin panel to the files in `assets/`. |
 
 ## How to view it
 
@@ -23,6 +25,18 @@ The site is static: no build step and no server code.
 - **GitHub Pages:** in the repository settings, open **Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
 
 The language toggle (العربية / English) is in the top bar of every page. The visitor's choice is remembered in the browser.
+
+## Admin panel and live link
+
+Open `admin.html` (or any `A-*.dc.html` screen). Publishing in the admin updates the website pages straight away, in English and Arabic:
+
+- Site settings: phone number, WhatsApp number, top bar message, footer text, logos.
+- Page editor (Home): section headings and text, hiding or removing sections.
+- Doctors: show or hide on the homepage, add, edit or delete a doctor (with photo upload).
+- Conditions and treatments: names in English and Arabic.
+- Media library: image alt text in English and Arabic.
+
+In this prototype the published content is stored in the browser (`localStorage`, keys `bq-cms` and `bq-cms-state`), so changes appear in the same browser, including in other open tabs. **Reset website content** in Site settings, General, restores the original content. In the production build, the same screens map to Payload CMS collections and globals (see the Developer handoff screen) and changes are saved to the database for every visitor.
 
 ## Notes for development
 

@@ -7,6 +7,10 @@
   var root = document.documentElement;
   function readLang() { try { return localStorage.getItem(KEY) === 'ar' ? 'ar' : 'en'; } catch (e) { return 'en'; } }
   BQ.lang = readLang();
+  /* CMS live link: content published from the admin panel (prototype stores it in this browser). */
+  var CMS_KEY = 'bq-cms';
+  function readCms() { try { var c = JSON.parse(localStorage.getItem(CMS_KEY) || 'null'); return c && typeof c === 'object' ? c : null; } catch (e) { return null; } }
+  BQ.cms = readCms();
 
   var MONTHS = { January: 'يناير', February: 'فبراير', March: 'مارس', April: 'أبريل', May: 'مايو', June: 'يونيو', July: 'يوليو', August: 'أغسطس', September: 'سبتمبر', October: 'أكتوبر', November: 'نوفمبر', December: 'ديسمبر' };
   var RULES = [
@@ -59,6 +63,10 @@
   function tr(s) {
     var k = norm(s);
     if (!k) return null;
+    var C = BQ.cms, pad = function (v) { return s.match(/^\s*/)[0] + v + s.match(/\s*$/)[0]; };
+    if (BQ.lang !== 'ar') return (C && C.te && C.te[k] != null) ? pad(C.te[k]) : null;
+    if (C && C.ta && C.ta[k] != null) return pad(C.ta[k]);
+    if (C && C.te && C.te[k] != null && !/[A-Za-z]/.test(C.te[k])) k = norm(C.te[k]);
     if (/^[+\d][\d\s,.:\/\u2013-]*(\+|%|m²)?$/.test(k) && /\d/.test(k) && /[\s+,%²]/.test(k)) return s.match(/^\s*/)[0] + '\u2066' + k + '\u2069' + s.match(/\s*$/)[0];
     if (/^\d[\d,]* m²$/.test(k)) return s.match(/^\s*/)[0] + '\u2066' + k + '\u2069' + s.match(/\s*$/)[0];
     if (!/[A-Za-z]/.test(k)) return null;
@@ -92,12 +100,61 @@
       var t = tr(v);
       if (t != null && t !== v) { rec[a] = [v, t]; attrs.set(el, rec); el.setAttribute(a, t); }
     }
+    if (BQ.cms) cmsEl(el);
     if (el.hasAttribute('data-bq-lang')) {
       var want = BQ.lang === 'ar' ? 'English' : 'العربية';
       if (el.textContent !== want) el.textContent = want;
       el.setAttribute('lang', BQ.lang === 'ar' ? 'en' : 'ar');
     }
   }
+  var cmsEls = new Set();
+  function origOf(n) { var r = texts.get(n); return r ? r[0] : n.nodeValue; }
+  function cmsEl(el) {
+    var C = BQ.cms, ar = BQ.lang === 'ar';
+    var tag = el.tagName;
+    if (tag === 'A' && C.href) { var h = el.getAttribute('data-bq-href') || el.getAttribute('href'); if (h && C.href[h] != null) { el.setAttribute('data-bq-href', h); if (el.getAttribute('href') !== C.href[h]) el.setAttribute('href', C.href[h]); } }
+    if (tag === 'IMG') {
+      var o = el.getAttribute('data-bq-src') || el.getAttribute('src');
+      if (o && C.src && C.src[o] != null) { el.setAttribute('data-bq-src', o); if (el.getAttribute('src') !== C.src[o]) el.setAttribute('src', C.src[o]); }
+      if (o && C.alt && C.alt[o]) { var av = ar ? C.alt[o].ar : C.alt[o].en; if (!el.hasAttribute('data-bq-alt')) el.setAttribute('data-bq-alt', el.getAttribute('alt') || ''); if (av != null && el.getAttribute('alt') !== av) el.setAttribute('alt', av); }
+    }
+    if (el.querySelector && el.querySelector(':scope > br') && /^(H1|H2|H3|P|SPAN|A|BUTTON|STRONG|B)$/.test(tag)) {
+      cmsEls.add(el);
+      if (!el.__bqOrig) { var parts = []; for (var i = 0; i < el.childNodes.length; i++) { var c = el.childNodes[i]; if (c.nodeType === 3) parts.push(origOf(c)); } el.__bqOrig = parts; }
+      var key = norm(el.__bqOrig.join(' '));
+      var val = ar ? (C.ta && C.ta[key]) : (C.te && C.te[key]);
+      if (val != null) {
+        var first = true;
+        for (var j = 0; j < el.childNodes.length; j++) { var d = el.childNodes[j]; if (d.nodeType === 3) { var nv = first ? val : ''; if (d.nodeValue !== nv) { d.nodeValue = nv; texts.set(d, [d.nodeValue, nv]); } first = false; } else if (d.tagName === 'BR') d.style.display = 'none'; }
+      }
+    }
+  }
+  function keyText(el) { if (el.__bqOrig) return norm(el.__bqOrig.join(' ')); var t = []; for (var i = 0; i < el.childNodes.length; i++) { var c = el.childNodes[i]; if (c.nodeType === 3) t.push(origOf(c)); } return norm(t.join(' ')); }
+  function cmsPost() {
+    var C = BQ.cms; if (!C || !document.body) return;
+    var i, j, els;
+    if (C.hideSec && C.hideSec.length) { els = document.querySelectorAll('h1,h2'); for (i = 0; i < els.length; i++) if (C.hideSec.indexOf(keyText(els[i])) >= 0) { var sec = els[i].closest('section'); if (sec && sec.style.display !== 'none') { sec.style.display = 'none'; sec.setAttribute('data-bq-hid', '1'); } } }
+    var hideAt = function (list, sel) { if (!list || !list.length) return; var ee = document.querySelectorAll(sel); for (var x = 0; x < ee.length; x++) if (list.indexOf(keyText(ee[x])) >= 0) { var it = ee[x].closest('option') || ee[x].closest('li') || ee[x].closest('.tcard'); if (it && it.style.display !== 'none') { it.style.display = 'none'; it.setAttribute('data-bq-hid', '1'); } } };
+    hideAt(C.hideDoc, 'span, option, b, h3');
+    if (document.getElementById('n-hero')) hideAt(C.hideHome, '#team a.ndoc span');
+    if (C.addDoc && C.addDoc.length) {
+      var ul = document.querySelector('#team ul[aria-live]');
+      if (ul && ul.querySelector('li:not([data-bq-add])')) for (j = 0; j < C.addDoc.length; j++) {
+        var D = C.addDoc[j], ar = BQ.lang === 'ar';
+        var li = ul.querySelector('li[data-bq-add="' + j + '"]');
+        if (!li) { li = ul.querySelector('li:not([data-bq-add])').cloneNode(true); li.setAttribute('data-bq-add', String(j)); li.setAttribute('data-bq-skip', '1'); ul.appendChild(li); }
+        else if (li !== ul.lastElementChild && !li.nextElementSibling.hasAttribute('data-bq-add')) ul.appendChild(li);
+        var sp = li.querySelectorAll(':scope > a > span'), n = sp.length;
+        var want = [ar ? (D.nameAr || D.name) : D.name, ar ? (D.titleAr || D.title) : D.title, ar ? (D.focusAr || D.focus) : D.focus];
+        for (var k = 0; k < 3 && n - 3 + k >= 0; k++) if (sp[n - 3 + k].textContent !== want[k]) sp[n - 3 + k].textContent = want[k] || '';
+        var img = li.querySelector('img'); if (img) { if (D.photo) { if (img.getAttribute('src') !== D.photo) img.setAttribute('src', D.photo); img.setAttribute('alt', want[0]); } else { img.style.visibility = 'hidden'; var ph = img.parentElement; if (ph && !ph.querySelector('[data-bq-ini]')) { var ini = document.createElement('span'); ini.setAttribute('data-bq-ini', '1'); ini.style.cssText = 'position:absolute;inset:0;display:flex;align-items:flex-end;padding:22px;font-family:var(--display);font-weight:500;font-size:80px;line-height:.8;letter-spacing:-.05em;color:#245A99'; ini.textContent = D.name.replace(/^Dr\.?\s*/, '').split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); ph.appendChild(ini); } } }
+      }
+      var sel = document.getElementById('a-doctor');
+      if (sel) for (j = 0; j < C.addDoc.length; j++) if (!sel.querySelector('option[data-bq-add="' + j + '"]')) { var op = document.createElement('option'); op.value = C.addDoc[j].name; op.textContent = C.addDoc[j].name; op.setAttribute('data-bq-add', String(j)); op.setAttribute('data-bq-skip', '1'); sel.appendChild(op); }
+    }
+  }
+  var postT = 0;
+  function schedPost() { if (!BQ.cms) return; clearTimeout(postT); postT = setTimeout(cmsPost, 30); }
   function walk(node) {
     if (!node) return;
     if (node.nodeType === 3) { doText(node); return; }
@@ -108,7 +165,8 @@
     while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doEl(n); }
   }
   var obs = new MutationObserver(function (muts) {
-    if (BQ.lang !== 'ar') return;
+    if (BQ.lang !== 'ar' && !BQ.cms) return;
+    schedPost();
     for (var i = 0; i < muts.length; i++) {
       var m = muts[i];
       if (m.type === 'characterData') doText(m.target);
@@ -125,7 +183,8 @@
   function apply() {
     setDir();
     walk(document.body);
-    obs.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+    obs.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS.concat(['src', 'href']) });
+    schedPost();
   }
   function restore() {
     obs.disconnect();
@@ -136,13 +195,29 @@
     var t = document.querySelectorAll('[data-bq-lang]');
     for (var i = 0; i < t.length; i++) doEl(t[i]);
   }
+  function cmsReset() {
+    var q = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+    q('[data-bq-hid]').forEach(function (e) { e.style.display = ''; e.removeAttribute('data-bq-hid'); });
+    q('[data-bq-add],[data-bq-ini]').forEach(function (e) { e.parentNode && e.parentNode.removeChild(e); });
+    q('[data-bq-href]').forEach(function (e) { e.setAttribute('href', e.getAttribute('data-bq-href')); e.removeAttribute('data-bq-href'); });
+    q('[data-bq-src]').forEach(function (e) { e.setAttribute('src', e.getAttribute('data-bq-src')); e.removeAttribute('data-bq-src'); e.style.visibility = ''; });
+    q('[data-bq-alt]').forEach(function (e) { e.setAttribute('alt', e.getAttribute('data-bq-alt')); e.removeAttribute('data-bq-alt'); });
+    cmsEls.forEach(function (el) { var o = el.__bqOrig || [], k = 0; for (var j = 0; j < el.childNodes.length; j++) { var d = el.childNodes[j]; if (d.nodeType === 3) { if (k < o.length) d.nodeValue = o[k]; texts.delete(d); k++; } else if (d.tagName === 'BR') d.style.display = ''; } });
+    cmsEls.clear();
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key !== CMS_KEY) return;
+    restore(); cmsReset();
+    BQ.cms = readCms();
+    if (BQ.lang === 'ar' || BQ.cms) apply();
+  });
   BQ.setLang = function (l) {
     l = l === 'ar' ? 'ar' : 'en';
     try { localStorage.setItem(KEY, l); } catch (e) {}
     if (l === BQ.lang) return;
     BQ.lang = l;
     window.dispatchEvent(new Event('bq-lang'));
-    if (l === 'ar') apply(); else restore();
+    if (l === 'ar') apply(); else { restore(); if (BQ.cms) apply(); }
   };
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('[data-bq-lang]');
@@ -215,6 +290,9 @@
   function startLinks() { linkAll(document.body); lobs.observe(document.body, { subtree: true, childList: true, characterData: true }); }
   if (document.body) startLinks(); else document.addEventListener('DOMContentLoaded', startLinks);
   addCss();
+  if (BQ.lang !== 'ar' && BQ.cms) {
+    if (document.body) apply(); else document.addEventListener('DOMContentLoaded', apply);
+  }
   if (BQ.lang === 'ar') {
     setDir();
     if (document.body) apply();
