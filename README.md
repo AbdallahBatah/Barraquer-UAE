@@ -7,9 +7,9 @@ Designed by Relevancy Agency.
 
 | Path | Contents |
 |---|---|
-| `index.html`, `about/`, `doctors/`, … | English pages, the default language, with no prefix: `/`, `/about/`, `/doctors/`, `/conditions/cataracts/`. |
-| `ar/…` | The same pages in Arabic, under `/ar`: `/ar/`, `/ar/about/`, `/ar/conditions/cataracts/`. |
-| `conditions/` | 110 condition and treatment pages, one per topic, in both languages. |
+| `index.html`, `about-barraquer/`, `doctors/`, … | English pages, the default language, with no prefix. Every address reads like the page title: `/about-barraquer/`, `/what-we-do/`, `/our-history/`, `/eye-specialties/`, `/doctors/`, `/management-team/`, `/plan-your-visit/`, `/international-patients/`, `/book-appointment/`, `/news/`. `/home/` opens the homepage. |
+| `ar/…` | The same pages in Arabic under `/ar`, with the same words: `/ar/about-barraquer/`, `/ar/doctors/`. |
+| `eye-conditions/`, `eye-treatments/` | 110 condition and treatment pages: `/eye-conditions/cataracts/`, `/eye-treatments/cataract-surgery/`, and `/ar/…` in Arabic. |
 | `admin/`, `admin.html` | The admin panel (CMS) prototype: 23 screens. Not indexed by search engines. |
 | `assets/` | Logos, photography and doctor portraits. |
 | `support.js` | The page runtime that renders the pages. Required by every page. |
@@ -22,6 +22,7 @@ Designed by Relevancy Agency.
 ## URLs and languages
 
 - English is the default language and has no prefix. Arabic pages live under `/ar`.
+- Addresses are lowercase words joined by hyphens, with no file extensions and no `.html`.
 - Every page has `<html lang>` and `dir` set, a canonical URL, and `hreflang` links for English, Arabic and `x-default` (English). The language switch in the header moves between the two URLs of the same page.
 - Absolute URLs in canonical, hreflang and the sitemap use `https://abdallahbatah.github.io/Barraquer-UAE`. Replace it with the hospital's domain at launch.
 
