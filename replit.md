@@ -10,7 +10,7 @@ Use Run to start the **Start application** workflow:
 python3 -m http.server 5000 --bind 0.0.0.0
 ```
 
-The website opens at `/` (redirecting to `New-Home.dc.html`). The admin prototype opens at `/admin.html`.
+The website opens at `/` in English (the default language). Arabic pages are under `/ar/` (for example `/ar/about/`). The admin prototype opens at `/admin/` (or `/admin.html`).
 
 ## Current limitations
 
