@@ -7,15 +7,23 @@ Designed by Relevancy Agency.
 
 | Path | Contents |
 |---|---|
-| `index.html` | Entry point. Opens the home page. |
-| `New-*.dc.html` | The 15 main site pages (home, about, what we do, history, specialties, conditions A to Z, doctors, management, news, article, visit, international patients, appointment request). |
-| `C-*.dc.html` | 110 condition and treatment pages, one per topic, each in English and Arabic. |
-| `assets/` | Logos, photography and doctor portraits used by the pages. |
-| `support.js` | The page runtime that renders the `.dc.html` page format. Required by every page. |
-| `bq-i18n.js` | The English / Arabic language switch: translation, right-to-left layout and Arabic typography. |
-| `bq-ar.js` | The Arabic dictionary used by the language switch, plus the map that links condition names to their pages. |
-| `admin.html`, `A-*.dc.html` | The admin panel (CMS) prototype: 23 screens for pages, doctors, specialties and conditions, news, media, SEO, appointment requests, site settings, users and roles, plus a developer handoff screen. |
+| `index.html`, `about/`, `doctors/`, … | English pages, the default language, with no prefix: `/`, `/about/`, `/doctors/`, `/conditions/cataracts/`. |
+| `ar/…` | The same pages in Arabic, under `/ar`: `/ar/`, `/ar/about/`, `/ar/conditions/cataracts/`. |
+| `conditions/` | 110 condition and treatment pages, one per topic, in both languages. |
+| `admin/`, `admin.html` | The admin panel (CMS) prototype: 23 screens. Not indexed by search engines. |
+| `assets/` | Logos, photography and doctor portraits. |
+| `support.js` | The page runtime that renders the pages. Required by every page. |
+| `bq-i18n.js` | Language handling (Arabic text, right to left, Arabic typography), clean links between pages, and the live link to the admin panel. |
+| `bq-ar.js` | The Arabic dictionary and the map that links condition names to their pages. |
+| `bq-routes.js` | The list of page addresses used to build links. |
 | `bq-assets.js` | Maps image IDs used by the admin panel to the files in `assets/`. |
+| `sitemap.xml`, `robots.txt` | Sitemap with every English and Arabic URL and its hreflang pair; robots rules that keep `/admin/` out of search. |
+
+## URLs and languages
+
+- English is the default language and has no prefix. Arabic pages live under `/ar`.
+- Every page has `<html lang>` and `dir` set, a canonical URL, and `hreflang` links for English, Arabic and `x-default` (English). The language switch in the header moves between the two URLs of the same page.
+- Absolute URLs in canonical, hreflang and the sitemap use `https://abdallahbatah.github.io/Barraquer-UAE`. Replace it with the hospital's domain at launch.
 
 ## How to view it
 
@@ -28,7 +36,7 @@ The language toggle (العربية / English) is in the top bar of every page. 
 
 ## Admin panel and live link
 
-Open `admin.html` (or any `A-*.dc.html` screen). Publishing in the admin updates the website pages straight away, in English and Arabic:
+Open `admin.html` (or `/admin/`). Publishing in the admin updates the website pages straight away, in English and Arabic:
 
 - Site settings: phone number, WhatsApp number, top bar message, footer text, logos.
 - Page editor (Home): section headings and text, hiding or removing sections.
