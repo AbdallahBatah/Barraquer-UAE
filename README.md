@@ -28,12 +28,22 @@ Designed by Relevancy Agency.
 
 ## How to view it
 
-The site is static: no build step and no server code.
+The pages are static HTML. `server.py` serves them and protects the staging site.
 
-- **Locally:** serve the folder with any static server, for example `python3 -m http.server 8000`, then open `http://localhost:8000/`. Opening the files directly from disk may block some scripts in some browsers.
-- **GitHub Pages:** in the repository settings, open **Pages**, choose **Deploy from a branch**, select `main` and `/ (root)`, and save.
+- **Locally:** `STAGING_USER=barraquer STAGING_PASSWORD=yourpass python3 server.py`, then open `http://localhost:5000/`.
+- **Replit:** set `STAGING_USER` and `STAGING_PASSWORD` in **Secrets**, then Run or Publish. Without them the staging site stays closed.
 
 The language toggle (العربية / English) is in the top bar of every page. The visitor's choice is remembered in the browser.
+
+## Staging, SEO and launch (Barraquer Spain requirements)
+
+- **Staging is closed to search engines:** password (HTTP Basic Auth from `server.py`), `X-Robots-Tag: noindex, nofollow` on every response, `<meta name="robots" content="noindex, nofollow" data-staging>` on every page, and `robots.txt` with `Disallow: /`.
+- **Geotargeting:** `hreflang` en-AE, ar-AE and x-default on every page and in `sitemap.xml`, pointing only to this site (never to barraquer.com). `content-language`, `geo.region` (AE-DU), `og:locale` en_AE / ar_AE.
+- **Schema (JSON-LD):** Hospital / MedicalOrganization with the Dubai address, phone, `areaServed` (UAE, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman) and languages; WebPage or MedicalWebPage with `inLanguage`; MedicalCondition or MedicalProcedure on the 110 condition and treatment pages.
+- **No duplicates:** every page has its own title and description. The interactive timeline uses the History page as its canonical.
+- **No barraquer.com links or tracking codes.** Google Analytics, Tag Manager and pixels must be the UAE site's own accounts.
+- **301 map:** `seo/301-redirect-map.csv` lists the current barraquer.com/en-uae and /ar-uae URLs and their new addresses, for the Barraquer Spain team to set up.
+- **Launch day:** run `python3 tools/go_live.py` (add `--domain https://...` if the domain is not https://barraquer.ae), set `SITE_ENV=production` in Replit Secrets, commit and republish.
 
 ## Admin panel and live link
 
@@ -44,6 +54,8 @@ Open `admin.html` (or `/admin/`). Publishing in the admin updates the website pa
 - Doctors: show or hide on the homepage, add, edit or delete a doctor (with photo upload).
 - Conditions and treatments: names in English and Arabic.
 - Media library: image alt text in English and Arabic.
+
+**Sign in and roles.** Accounts in this prototype: `sarah@relevancy.agency` (Administrator) and `viewer@relevancy.agency` (Viewer, view only). Roles: Administrator, Content editor, SEO specialist, Medical reviewer, Patient services, Viewer, plus custom roles created under Users and roles > Create custom role, with a level per area (No access, View, Review, Edit, Full). A Viewer sees every area except appointment requests (patient data) and cannot add, edit, publish or delete. In production, accounts, passwords and roles live in Payload CMS (access control per collection), not in the page.
 
 In this prototype the published content is stored in the browser (`localStorage`, keys `bq-cms` and `bq-cms-state`), so changes appear in the same browser, including in other open tabs. **Reset website content** in Site settings, General, restores the original content. In the production build, the same screens map to Payload CMS collections and globals (see the Developer handoff screen) and changes are saved to the database for every visitor.
 

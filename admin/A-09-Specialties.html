@@ -190,6 +190,12 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
 .pager{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .empty{padding:40px;text-align:center;color:var(--mute)}
 .hr{height:1px;background:#EEF2F7;border:0;margin:0}
+.nvh{display:none}
+.robar{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:14px;background:#F2F6FC;border:1px solid #C9D9EE;color:#245A99}
+.robar b{display:block;color:var(--ink);font-size:14px}.robar span{font-size:13px;color:#4B5868}
+.ro .content .pri,.ro .content .dng,.ro .content .tgl,.ro .content input:not([type=search]),.ro .content textarea,.ro .content select:not(.flt),.ro .content .steps button,.ro .content .drag,.ro .content .ibtn,.ro .content .drop,
+.drawer.ro .pri,.drawer.ro .dng,.drawer.ro .tgl,.drawer.ro input,.drawer.ro textarea,.drawer.ro .chip,.drawer.ro .seg+.btn{pointer-events:none;opacity:.5}
+.ro .content .tr .ibtn:first-child{pointer-events:auto;opacity:1}
 </style>
 </helmet>
 
@@ -202,9 +208,10 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
       <div class="fld"><label class="lbl" for="lg-mail">Work email</label><input id="lg-mail" class="inp" type="email" value="{{lg.mail}}" onChange="{{lg.onMail}}" placeholder="e.g. name@company.com" style="height: 48px"></div>
       <div class="fld"><label class="lbl" for="lg-pass">Password <button type="button" class="link" style="font-size: 13px">Forgot password?</button></label><input id="lg-pass" class="inp" type="password" value="{{lg.pass}}" onChange="{{lg.onPass}}" placeholder="Enter your password" style="height: 48px"></div>
       <label class="row" style="font-size: 13.5px; color: #4B5868; cursor: pointer"><button type="button" class="tgl {{lg.keepCls}}" onClick="{{lg.toggleKeep}}" aria-pressed="{{lg.keep}}"></button>Keep me signed in on this device</label>
+      <sc-if value="{{lg.hasErr}}" hint-placeholder-val="{{ false }}"><p class="aferr" role="alert" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #FDECEC; color: #B42A31; font-size: 13.5px; font-weight: 600">{{lg.err}}</p></sc-if>
       <button type="button" class="btn pri" style="height: 50px; font-size: 15px" onClick="{{lg.signIn}}">Sign in<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="row" style="gap: 12px; color: #6B7889; font-size: 12.5px"><span style="flex: 1; height: 1px; background: #E3E8EF"></span>or<span style="flex: 1; height: 1px; background: #E3E8EF"></span></div>
-      <button type="button" class="btn" style="height: 48px" onClick="{{lg.signIn}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.4 7.5 9.5 4.3-1.1 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Sign in with Microsoft 365 (SSO)</button>
+      <button type="button" class="btn" style="height: 48px" onClick="{{lg.sso}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.4 7.5 9.5 4.3-1.1 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Sign in with Microsoft 365 (SSO)</button>
       <p class="hint">Two-step verification is required for administrators. Access is logged for patient data protection.</p>
     </div>
     <p class="muted" style="margin: 0">© Barraquer UAE Eye Hospital · Admin v1.0 · Built by Relevancy Agency</p>
@@ -214,25 +221,25 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
 </sc-if>
 
 <sc-if value="{{inApp}}" hint-placeholder-val="{{ true }}">
-<div class="app">
+<div class="app {{roCls}}">
   <aside class="side" aria-label="Admin navigation">
     <div class="brand"><img src="../assets/logo-h-white.svg" alt="Barraquer UAE"><span>CMS</span></div>
     <button type="button" class="nv {{nav.dash}}" onClick="{{go.dash}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</button>
     <p class="ng">Content</p>
-    <button type="button" class="nv {{nav.pages}}" onClick="{{go.pages}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Pages<span class="bd n">{{cnt.pages}}</span></button>
-    <button type="button" class="nv {{nav.doctors}}" onClick="{{go.doctors}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.8-4.2 3.5-6.5 7-6.5s6.2 2.3 7 6.5"/><path d="M12 14.5v3M10.5 16h3"/></svg>Doctors<span class="bd n">{{cnt.doctors}}</span></button>
-    <button type="button" class="nv {{nav.tax}}" onClick="{{go.tax}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Specialties and conditions<span class="bd n">{{cnt.conds}}</span></button>
-    <button type="button" class="nv {{nav.news}}" onClick="{{go.news}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M7.5 8h6M7.5 12h6M7.5 16h4"/></svg>News and articles</button>
-    <button type="button" class="nv {{nav.media}}" onClick="{{go.media}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Media library</button>
+    <button type="button" class="nv {{nav.pages}} {{nh.pages}}" onClick="{{go.pages}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Pages<span class="bd n">{{cnt.pages}}</span></button>
+    <button type="button" class="nv {{nav.doctors}} {{nh.doctors}}" onClick="{{go.doctors}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c.8-4.2 3.5-6.5 7-6.5s6.2 2.3 7 6.5"/><path d="M12 14.5v3M10.5 16h3"/></svg>Doctors<span class="bd n">{{cnt.doctors}}</span></button>
+    <button type="button" class="nv {{nav.tax}} {{nh.tax}}" onClick="{{go.tax}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>Specialties and conditions<span class="bd n">{{cnt.conds}}</span></button>
+    <button type="button" class="nv {{nav.news}} {{nh.news}}" onClick="{{go.news}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h13v16H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v10a2 2 0 0 1-2 2M7.5 8h6M7.5 12h6M7.5 16h4"/></svg>News and articles</button>
+    <button type="button" class="nv {{nav.media}} {{nh.media}}" onClick="{{go.media}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Media library</button>
     <p class="ng">Search</p>
-    <button type="button" class="nv {{nav.seo}}" onClick="{{go.seo}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg>SEO manager<span class="bd">{{cnt.seoIssues}}</span></button>
+    <button type="button" class="nv {{nav.seo}} {{nh.seo}}" onClick="{{go.seo}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/></svg>SEO manager<span class="bd">{{cnt.seoIssues}}</span></button>
     <p class="ng">Patients</p>
-    <button type="button" class="nv {{nav.req}}" onClick="{{go.req}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Appointment requests<span class="bd">{{cnt.newReq}}</span></button>
+    <button type="button" class="nv {{nav.req}} {{nh.req}}" onClick="{{go.req}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13h5l1.5 3h5L16 13h5"/><path d="M5.5 5h13L21 13v6H3v-6z"/></svg>Appointment requests<span class="bd">{{cnt.newReq}}</span></button>
     <p class="ng">Administration</p>
-    <button type="button" class="nv {{nav.settings}}" onClick="{{go.settings}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site settings</button>
-    <button type="button" class="nv {{nav.users}}" onClick="{{go.users}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 2.8-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17.2" cy="9" r="2.4"/><path d="M16.4 14.6c2.6.2 4.2 1.9 4.6 5.4"/></svg>Users and roles</button>
+    <button type="button" class="nv {{nav.settings}} {{nh.settings}}" onClick="{{go.settings}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Site settings</button>
+    <button type="button" class="nv {{nav.users}} {{nh.users}}" onClick="{{go.users}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 2.8-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17.2" cy="9" r="2.4"/><path d="M16.4 14.6c2.6.2 4.2 1.9 4.6 5.4"/></svg>Users and roles</button>
     <button type="button" class="nv {{nav.model}}" onClick="{{go.model}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>Developer handoff</button>
-    <div class="me"><span class="av">SJ</span><div style="min-width: 0"><b>Sarah Jood</b><small>Administrator</small></div><button type="button" class="ibtn" style="margin-left: auto; width: 34px; height: 34px; background: transparent; border-color: #2E4A70; color: #C9D4E3" onClick="{{signOut}}" aria-label="Sign out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
+    <div class="me"><span class="av">{{me.ini}}</span><div style="min-width: 0"><b>{{me.name}}</b><small>{{me.role}}</small></div><button type="button" class="ibtn" style="margin-left: auto; width: 34px; height: 34px; background: transparent; border-color: #2E4A70; color: #C9D4E3" onClick="{{signOut}}" aria-label="Sign out"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button></div>
   </aside>
 
   <div class="main">
@@ -244,6 +251,8 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
     </header>
 
     <div class="content">
+<sc-if value="{{roBanner}}" hint-placeholder-val="{{ false }}"><div class="robar" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><div style="flex: 1"><b>{{roTitle}}</b><span>{{roText}}</span></div><span class="pill gray">{{me.role}}</span></div></sc-if>
+<sc-if value="{{noAccess}}" hint-placeholder-val="{{ false }}"><div class="card" style="padding: 48px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px"><span style="width: 52px; height: 52px; border-radius: 14px; background: #EEF1F5; color: #4B5868; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.4 7.5 9.5 4.3-1.1 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg></span><p class="h2">You don't have access to {{crumb}}</p><p class="sub" style="max-width: 460px; margin: 0">Your role, {{me.role}}, does not include this area. Ask an administrator if you need access.</p><button type="button" class="btn" onClick="{{go.dash}}">Back to the dashboard</button></div></sc-if>
 
 <!-- ============ DASHBOARD ============ -->
 <sc-if value="{{sc.dash}}" hint-placeholder-val="{{ false }}">
@@ -366,7 +375,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
   </sc-if>
   <sc-if value="{{tx.isList}}" hint-placeholder-val="{{ true }}">
     <div class="card">
-      <div class="ch" style="padding: 12px 18px; gap: 10px; flex-wrap: wrap"><label class="search" style="margin: 0; width: 300px; background: #fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search by name in English or Arabic" value="{{tx.q}}" onChange="{{tx.onQ}}"></label><select class="inp" style="width: 240px; height: 40px" value="{{tx.spec}}" onChange="{{tx.onSpec}}"><sc-for list="{{tx.specOpts}}" as="o" hint-placeholder-count="10"><option value="{{o}}">{{o}}</option></sc-for></select><span class="muted" style="margin-left: auto">{{tx.count}}</span></div>
+      <div class="ch" style="padding: 12px 18px; gap: 10px; flex-wrap: wrap"><label class="search" style="margin: 0; width: 300px; background: #fff"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Search by name in English or Arabic" value="{{tx.q}}" onChange="{{tx.onQ}}"></label><select class="inp flt" style="width: 240px; height: 40px" value="{{tx.spec}}" onChange="{{tx.onSpec}}"><sc-for list="{{tx.specOpts}}" as="o" hint-placeholder-count="10"><option value="{{o}}">{{o}}</option></sc-for></select><span class="muted" style="margin-left: auto">{{tx.count}}</span></div>
       <div class="tb">
         <div class="tr th" style="grid-template-columns: 2fr 1.8fr 1.6fr .9fr .9fr 70px"><span>Name</span><span>Arabic name</span><span>Specialty</span><span>SEO</span><span>Status</span><span></span></div>
         <sc-for list="{{tx.rows}}" as="c" hint-placeholder-count="12">
@@ -534,7 +543,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
 
 <!-- ============ USERS ============ -->
 <sc-if value="{{sc.users}}" hint-placeholder-val="{{ false }}">
-  <div class="phead"><div><h1 class="h1">Users and roles</h1><p class="sub">Who can sign in to the CMS and what each role can change. Sample hospital users shown.</p></div><button type="button" class="btn pri" onClick="{{us.invite}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Invite user</button></div>
+  <div class="phead"><div><h1 class="h1">Users and roles</h1><p class="sub">Who can sign in to the CMS and what each role can change. Sample hospital users shown.</p></div><div class="row"><button type="button" class="btn" onClick="{{us.newRole}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create custom role</button><button type="button" class="btn pri" onClick="{{us.invite}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Invite user</button></div></div>
   <div class="tabs"><sc-for list="{{us.tabs}}" as="t" hint-placeholder-count="2"><button type="button" class="tab {{t.cls}}" onClick="{{t.pick}}">{{t.label}}<span class="n">{{t.n}}</span></button></sc-for></div>
   <sc-if value="{{us.isUsers}}" hint-placeholder-val="{{ true }}">
     <div class="card"><div class="tb"><div class="tr th" style="grid-template-columns: 2.2fr 1.3fr 1fr 1fr 1fr 96px"><span>User</span><span>Role</span><span>Two-step</span><span>Last active</span><span>Status</span><span></span></div>
@@ -542,9 +551,9 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
     </div></div>
   </sc-if>
   <sc-if value="{{us.isRoles}}" hint-placeholder-val="{{ false }}">
-    <div class="card"><div class="tb"><div class="tr th" style="grid-template-columns: 1.8fr repeat(5, 1fr)"><span>Area</span><sc-for list="{{us.roleNames}}" as="r" hint-placeholder-count="5"><span>{{r}}</span></sc-for></div>
-      <sc-for list="{{us.matrix}}" as="m" hint-placeholder-count="10"><div class="tr" style="grid-template-columns: 1.8fr repeat(5, 1fr)"><span class="t-b">{{m.area}}</span><sc-for list="{{m.cells}}" as="c" hint-placeholder-count="5"><span><span class="perm {{c.cls}}">{{c.label}}</span></span></sc-for></div></sc-for>
-    </div><p class="hint" style="padding: 14px 18px; border-top: 1px solid #EEF2F7">Full: create, edit, publish and delete. Edit: create and edit drafts. Review: approve or reject changes before publishing. View: read only.</p></div>
+    <div class="card" style="overflow-x: auto"><div class="tb" style="min-width: {{us.minW}}px"><div class="tr th" style="grid-template-columns: 1.6fr repeat({{us.nRoles}}, minmax(96px, 1fr))"><span>Area</span><sc-for list="{{us.roleHeads}}" as="r" hint-placeholder-count="6"><span class="row" style="gap: 6px">{{r.name}}<sc-if value="{{r.custom}}" hint-placeholder-val="{{ false }}"><button type="button" class="link" style="font-size: 11px" onClick="{{r.edit}}">Edit</button></sc-if></span></sc-for></div>
+      <sc-for list="{{us.matrix}}" as="m" hint-placeholder-count="10"><div class="tr" style="grid-template-columns: 1.6fr repeat({{us.nRoles}}, minmax(96px, 1fr))"><span class="t-b">{{m.area}}</span><sc-for list="{{m.cells}}" as="c" hint-placeholder-count="5"><span><span class="perm {{c.cls}}">{{c.label}}</span></span></sc-for></div></sc-for>
+    </div></div><p class="hint" style="padding: 14px 18px; border-top: 1px solid #EEF2F7">Full: create, edit, publish and delete. Edit: create and edit drafts. Review: approve or reject changes before publishing. View: read only, nothing can be changed. Viewers never see patient data from appointment requests.</p></div>
   </sc-if>
 </sc-if>
 
@@ -566,7 +575,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
 <!-- ============ DOCTOR DRAWER ============ -->
 <sc-if value="{{dd.open}}" hint-placeholder-val="{{ false }}">
   <div class="drawer-bg" onClick="{{dd.close}}"></div>
-  <div class="drawer" role="dialog" aria-label="{{dd.title}}">
+  <div class="drawer {{roCls}}" role="dialog" aria-label="{{dd.title}}">
     <div class="dh"><div><p class="h2">{{dd.title}}</p><p class="muted" style="margin: 2px 0 0">Fields marked * are required in both languages.</p></div><div class="row"><div class="seg"><button type="button" class="{{dd.enCls}}" onClick="{{dd.setEn}}">English</button><button type="button" class="{{dd.arCls}}" onClick="{{dd.setAr}}">العربية</button></div><button type="button" class="ibtn" onClick="{{dd.close}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
     <div class="db">
       <div class="row" style="gap: 16px"><sc-if value="{{dd.hasPhoto}}" hint-placeholder-val="{{ true }}"><img src="{{dd.photo}}" alt="" style="width: 92px; height: 112px; border-radius: 14px; object-fit: cover; object-position: 50% 25%; flex: none"></sc-if><sc-if value="{{dd.noPhoto}}" hint-placeholder-val="{{ false }}"><span style="width: 92px; height: 112px; border-radius: 14px; background: #EEF3F9; display: flex; align-items: center; justify-content: center; color: #245A99; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg></span></sc-if><div style="display: flex; flex-direction: column; gap: 8px"><b>Profile photo</b><p class="hint">Portrait, 4:5, at least 800 × 1000. Alt text is created from the doctor's name.</p><div class="row"><input id="up-doc" type="file" accept="image/*" onChange="{{dd.onPhoto}}" style="display: none"><button type="button" class="btn sm" onClick="{{dd.pickPhoto}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload photo</button><button type="button" class="btn sm ghost">Choose from library</button></div></div></div>
@@ -584,7 +593,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
 <!-- ============ CONDITION DRAWER ============ -->
 <sc-if value="{{cd.open}}" hint-placeholder-val="{{ false }}">
   <div class="drawer-bg" onClick="{{cd.close}}"></div>
-  <div class="drawer" role="dialog" aria-label="{{cd.title}}" style="width: 680px">
+  <div class="drawer {{roCls}}" role="dialog" aria-label="{{cd.title}}" style="width: 680px">
     <div class="dh"><div><p class="h2">{{cd.title}}</p><p class="muted" style="margin: 2px 0 0">Creates a bilingual page under <span class="code">{{cd.base}}</span> and <span class="code">/ar{{cd.base}}</span></p></div><div class="row"><div class="seg"><button type="button" class="{{cd.enCls}}" onClick="{{cd.setEn}}">English</button><button type="button" class="{{cd.arCls}}" onClick="{{cd.setAr}}">العربية</button></div><button type="button" class="ibtn" onClick="{{cd.close}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div></div>
     <div class="db">
       <div class="fld"><span class="lbl">Type</span><div class="seg" style="align-self: flex-start"><button type="button" class="{{cd.cCls}}" onClick="{{cd.setC}}">Condition</button><button type="button" class="{{cd.tCls}}" onClick="{{cd.setT}}">Treatment</button></div></div>
@@ -606,6 +615,18 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
     <div class="dh"><p class="h2">Invite a user</p><button type="button" class="ibtn" onClick="{{inv.close}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="db" style="flex: none"><div class="fld"><label class="lbl">Full name *</label><input class="inp {{inv.nameBad}}" value="{{inv.name}}" onChange="{{inv.onName}}" placeholder="e.g. Lina Haddad"></div><div class="fld"><label class="lbl">Work email *</label><input class="inp {{inv.mailBad}}" value="{{inv.mail}}" onChange="{{inv.onMail}}" placeholder="e.g. lina@company.com"></div><div class="fld"><span class="lbl">Role</span><div style="display: flex; flex-direction: column; gap: 6px"><sc-for list="{{inv.roles}}" as="r" hint-placeholder-count="5"><button type="button" class="mrow {{r.selCls}}" style="cursor: pointer; text-align: left; width: 100%" onClick="{{r.pick}}"><span class="tgl {{r.cls}}" style="width: 18px; height: 18px; border-radius: 50%"></span><span style="flex: 1"><b>{{r.label}}</b><br><span class="t-s">{{r.hint}}</span></span></button></sc-for></div></div></div>
     <div class="df"><span class="t-s">They receive an email to set a password and two-step verification.</span><span style="flex: 1"></span><button type="button" class="btn" onClick="{{inv.close}}">Cancel</button><button type="button" class="btn pri" onClick="{{inv.send}}">Send invite</button></div>
+  </div>
+</sc-if>
+<sc-if value="{{rm.open}}" hint-placeholder-val="{{ false }}">
+  <div class="drawer-bg" onClick="{{rm.close}}"></div>
+  <div class="modal" role="dialog" aria-label="{{rm.title}}" style="width: 620px; top: 60px">
+    <div class="dh"><div><p class="h2">{{rm.title}}</p><p class="muted" style="margin: 2px 0 0">Choose what this role can do in each area of the CMS.</p></div><button type="button" class="ibtn" onClick="{{rm.close}}" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="db" style="flex: none; max-height: 62vh">
+      <div class="g2"><div class="fld"><label class="lbl">Role name *</label><input class="inp {{rm.nameBad}}" value="{{rm.name}}" onChange="{{rm.onName}}" placeholder="e.g. Marketing viewer"></div><div class="fld"><label class="lbl">Description</label><input class="inp" value="{{rm.hint}}" onChange="{{rm.onHint}}" placeholder="e.g. Reviews SEO, no edits"></div></div>
+      <div class="row wrap" style="gap: 6px"><span class="t-s">Start from:</span><sc-for list="{{rm.presets}}" as="p" hint-placeholder-count="3"><button type="button" class="chip" onClick="{{p.pick}}">{{p.label}}</button></sc-for></div>
+      <div style="display: flex; flex-direction: column; border: 1px solid #E3E8EF; border-radius: 12px; padding: 2px 14px"><sc-for list="{{rm.rows}}" as="r" hint-placeholder-count="9"><div class="row" style="justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #EEF2F7"><b style="font-size: 13.5px">{{r.area}}</b><select class="inp" style="width: 170px; height: 36px" value="{{r.level}}" onChange="{{r.on}}"><option value="">No access</option><option value="View">View</option><option value="Review">Review</option><option value="Edit">Edit</option><option value="Full">Full</option></select></div></sc-for></div>
+    </div>
+    <div class="df"><sc-if value="{{rm.canDel}}" hint-placeholder-val="{{ false }}"><button type="button" class="btn dng" onClick="{{rm.del}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Delete role</button></sc-if><span style="flex: 1"></span><button type="button" class="btn" onClick="{{rm.close}}">Cancel</button><button type="button" class="btn pri" onClick="{{rm.save}}">{{rm.saveLabel}}</button></div>
   </div>
 </sc-if>
 <sc-if value="{{cf.open}}" hint-placeholder-val="{{ false }}">
@@ -690,26 +711,25 @@ const USERS = [
   { ini: 'RK', name: 'Rami Khoury', mail: 'SEO, Relevancy Agency', role: 'SEO specialist', tfa: 'On', last: '2 days ago', status: 'Active' },
   { ini: 'NF', name: 'Dr. Nadia Farouk', mail: 'Medical affairs, Barraquer UAE', role: 'Medical reviewer', tfa: 'Off', last: '5 days ago', status: 'Active' },
   { ini: 'PS', name: 'Patient services desk', mail: 'Shared account, reception', role: 'Patient services', tfa: 'On', last: 'Today, 10:50', status: 'Active' },
-  { ini: 'YM', name: 'Yousef Mansour', mail: 'IT, Barraquer UAE', role: 'Content editor', tfa: 'Off', last: 'Invited 1 day ago', status: 'Pending' }
+  { ini: 'YM', name: 'Yousef Mansour', mail: 'IT, Barraquer UAE', role: 'Content editor', tfa: 'Off', last: 'Invited 1 day ago', status: 'Pending' },
+  { ini: 'VW', name: 'Viewer', mail: 'viewer@relevancy.agency', role: 'Viewer', tfa: 'On', last: 'Not signed in yet', status: 'Active' },
+  { ini: 'BS', name: 'Barraquer Spain SEO team', mail: 'Staging review, read only', role: 'Viewer', tfa: 'On', last: 'Invited today', status: 'Pending' }
 ];
-const ROLES = [
-  ['Administrator', 'Everything, including users, roles and site settings'],
-  ['Content editor', 'Pages, doctors, conditions, news and media'],
-  ['SEO specialist', 'Meta tags, alt text, redirects and sitemaps'],
-  ['Medical reviewer', 'Approves clinical content before it is published'],
-  ['Patient services', 'Appointment requests only']
+const AREAS = ['Pages', 'Doctors', 'Specialties and conditions', 'News and articles', 'Media library', 'SEO manager and redirects', 'Appointment requests', 'Site settings and menus', 'Users and roles'];
+const BASE_ROLES = [
+  { name: 'Administrator', hint: 'Everything, including users, roles and site settings', perms: ['Full', 'Full', 'Full', 'Full', 'Full', 'Full', 'Full', 'Full', 'Full'] },
+  { name: 'Content editor', hint: 'Pages, doctors, conditions, news and media', perms: ['Edit', 'Edit', 'Edit', 'Edit', 'Edit', 'View', '', 'Edit', ''] },
+  { name: 'SEO specialist', hint: 'Meta tags, alt text, redirects and sitemaps', perms: ['Edit', 'View', 'Edit', 'Edit', 'Edit', 'Full', '', 'View', ''] },
+  { name: 'Medical reviewer', hint: 'Approves clinical content before it is published', perms: ['Review', 'Review', 'Review', 'Review', 'View', '', '', '', ''] },
+  { name: 'Patient services', hint: 'Appointment requests only', perms: ['', 'View', '', '', '', '', 'Full', '', ''] },
+  { name: 'Viewer', hint: 'Sees what happens across the website and the CMS, cannot change anything. No patient data', perms: ['View', 'View', 'View', 'View', 'View', 'View', '', 'View', 'View'] }
 ];
-const MATRIX = [
-  ['Pages', ['Full', 'Edit', 'Edit', 'Review', '']],
-  ['Doctors', ['Full', 'Edit', 'View', 'Review', 'View']],
-  ['Specialties and conditions', ['Full', 'Edit', 'Edit', 'Review', '']],
-  ['News and articles', ['Full', 'Edit', 'Edit', 'Review', '']],
-  ['Media library', ['Full', 'Edit', 'Edit', 'View', '']],
-  ['SEO manager and redirects', ['Full', 'View', 'Full', '', '']],
-  ['Appointment requests', ['Full', '', '', '', 'Full']],
-  ['Site settings and menus', ['Full', 'Edit', 'View', '', '']],
-  ['Users and roles', ['Full', '', '', '', '']]
+const ACCOUNTS = [
+  { email: 'sarah@relevancy.agency', pass: 'Relevancy@2026', name: 'Sarah Jood', ini: 'SJ', role: 'Administrator' },
+  { email: 'viewer@relevancy.agency', pass: 'BarraquerView@2026', name: 'Viewer', ini: 'VW', role: 'Viewer' }
 ];
+const AREA_OF = { pages: 0, pageEdit: 0, doctors: 1, tax: 2, news: 3, media: 4, seo: 5, req: 6, settings: 7, users: 8 };
+const readSession = () => { try { const v = JSON.parse(localStorage.getItem('bq-cms-session') || 'null'); return v && v.role ? v : null; } catch (e) { return null; } };
 const MODEL = [
   { name: 'Pages', slug: 'collection: pages', kind: 'Collection', fields: [['title', 'text, localized'], ['slug', 'text, unique, localized'], ['layout', 'blocks: hero, eyeExplorer, services, story, facilities, doctorsList, steps, banner, newsList, richText, faq'], ['parent', 'relationship to pages (nested docs)'], ['meta', 'SEO group: title, description, image, canonical, noindex, schemaType'], ['status', 'draft or published, versions, scheduled publish']] },
   { name: 'Doctors', slug: 'collection: doctors', kind: 'Collection', fields: [['name, jobTitle, focus, bio', 'text and rich text, localized'], ['photo', 'upload to media, required'], ['specialties', 'relationship to specialties, hasMany'], ['languages, linkedIn', 'text'], ['showOnHomepage, acceptsOnlineBooking', 'checkbox'], ['order', 'number, used for sorting']] },
@@ -724,7 +744,7 @@ const SPEC_NAMES = DATA.SPECS.map((s) => s.name);
 const DEF_F = { name: 'Barraquer UAE Eye Hospital', nameAr: 'مستشفى باراكير للعيون في الإمارات', suffix: ' | Barraquer UAE', licence: 'UWAONDH5-140524', phone: '+971 4 573 9999', emergency: '+971 4 573 9999', wa: '+971 4 573 9999', email: '', addr: 'Dubai Healthcare City, Phase II, Al Jaddaf, Dubai, UAE', addrAr: 'مدينة دبي الطبية، المرحلة الثانية، الجداف، دبي، الإمارات', map: 'https://www.google.com/maps/search/?api=1&query=Barraquer+UAE+Eye+Hospital', bar: "Eye emergency? We're open Saturday to Thursday, 9:00 to 18:00.", barAr: 'حالة طارئة في العين؟ نستقبلك من السبت إلى الخميس، من 9:00 إلى 18:00.', foot: "Barraquer's flagship hospital in the UAE. A partnership between Grandis and Barraquer, bringing Barcelona's ophthalmology heritage to Dubai.", footAr: 'المستشفى الرئيسي لباراكير في الإمارات، ثمرة شراكة بين غرانديس وباراكير تنقل إرث برشلونة العريق في طب العيون إلى دبي.', logo: '', logoDark: '' };
 const defDoctors = () => DATA.DR.map((d, i) => Object.assign({ home: true, book: true, pub: true, langs: i === 0 ? 'English, Arabic, Spanish' : '', li: '', bio: '', bioA: '', orig: d.name, origAr: d.nameAr, origPhoto: d.photo, photoUrl: '' }, d));
 const defConds = () => DATA.CONDS.map((c) => Object.assign({ status: 'Published', orig: c.en, origAr: c.ar }, c));
-const SAVE_KEYS = ['stF', 'blk', 'blkHide', 'blkDel', 'doctors', 'alt', 'meta', 'conds', 'redirects', 'hours', 'sxT', 'chatT', 'reqStatus', 'users', 'robots', 'noIdx'];
+const SAVE_KEYS = ['roles', 'stF', 'blk', 'blkHide', 'blkDel', 'doctors', 'alt', 'meta', 'conds', 'redirects', 'hours', 'sxT', 'chatT', 'reqStatus', 'users', 'robots', 'noIdx'];
 const LOGO = '../assets/logo-h-blue.svg', LOGO_W = '../assets/logo-h-white.svg';
 const SK = (u) => String(u || '').replace(/^(\.\.\/|\.\/)+/, '');
 function compile(s) {
@@ -758,12 +778,15 @@ class Component extends DCLogic {
   componentDidMount() {
     const load = () => { try { const v = JSON.parse(localStorage.getItem('bq-cms-state') || 'null'); if (v && typeof v === 'object') this.setState(v); } catch (e) {} };
     load();
-    this._onStore = (e) => { if (e.key === 'bq-cms-state') { if (!e.newValue) { const blank = {}; SAVE_KEYS.forEach((k) => { blank[k] = undefined; }); this.setState(blank); } else load(); } };
+    const ses = readSession(); if (ses) this.setState({ session: ses });
+    this._onStore = (e) => {
+      if (e.key === 'bq-cms-session') { this.setState({ session: readSession() }); return; } if (e.key === 'bq-cms-state') { if (!e.newValue) { const blank = {}; SAVE_KEYS.forEach((k) => { blank[k] = undefined; }); this.setState(blank); } else load(); } };
     window.addEventListener('storage', this._onStore);
     if (INIT.toast) this.flash(INIT.toast);
   }
   componentWillUnmount() { window.removeEventListener('storage', this._onStore); }
   publish(patch, msg) {
+    if (this._ro) { this.flash(this._roMsg || 'Your role can view this area but not change it'); return; }
     this.setState(patch || {}, () => {
       const s = this.state || {}; const keep = {};
       SAVE_KEYS.forEach((k) => { if (s[k] !== undefined) keep[k] = s[k]; });
@@ -810,8 +833,17 @@ class Component extends DCLogic {
     const stCls = { New: 'bad', Contacted: 'warn', Booked: 'ok', Closed: 'gray' };
     const newReq = reqs.filter((r) => r.status === 'New').length;
 
+    const session = s.session || readSession() || { name: 'Sarah Jood', ini: 'SJ', role: 'Administrator', email: 'sarah@relevancy.agency' };
+    const roles = BASE_ROLES.concat(s.roles || []);
+    const myRole = roles.find((r) => r.name === session.role) || BASE_ROLES[0];
+    const level = (area) => (area == null ? 'Full' : myRole.perms[area] || '');
+    const curLevel = level(AREA_OF[scr]);
+    const noAccess = scr !== 'login' && curLevel === '';
+    const ro = !noAccess && (curLevel === 'View' || curLevel === 'Review');
+    this._ro = ro; this._roMsg = myRole.name + ' can view ' + (AREAS[AREA_OF[scr]] || 'this area') + ' but not change it';
+    const nh = {}; Object.keys(AREA_OF).forEach((k) => { nh[k] = level(AREA_OF[k]) === '' ? 'nvh' : ''; });
     const nav = {}; ['dash', 'pages', 'doctors', 'tax', 'news', 'media', 'seo', 'req', 'settings', 'users', 'model'].forEach((k) => { nav[k] = (scr === k || (k === 'pages' && scr === 'pageEdit')) ? 'on' : ''; });
-    const sc = { dash: scr === 'dash', pages: scr === 'pages', pageEdit: scr === 'pageEdit', doctors: scr === 'doctors', tax: scr === 'tax', news: scr === 'news', media: scr === 'media', seo: scr === 'seo', req: scr === 'req', settings: scr === 'settings', users: scr === 'users', model: scr === 'model' };
+    const sc = {}; ['dash', 'pages', 'pageEdit', 'doctors', 'tax', 'news', 'media', 'seo', 'req', 'settings', 'users', 'model'].forEach((k) => { sc[k] = scr === k && !noAccess; });
     const CR = { dash: 'Dashboard', pages: 'Pages', pageEdit: 'Pages', doctors: 'Doctors', tax: 'Specialties and conditions', news: 'News and articles', media: 'Media library', seo: 'SEO manager', req: 'Appointment requests', settings: 'Site settings', users: 'Users and roles', model: 'Developer handoff' };
 
     // drawers openers
@@ -824,12 +856,23 @@ class Component extends DCLogic {
       cnt: { pages: String(PG.length), doctors: String(doctors.length), conds: String(conds.length), seoIssues: String(seoIssueCount), newReq: String(newReq) },
       go: { dash: go('dash'), pages: go('pages'), doctors: go('doctors'), tax: go('tax'), news: go('news'), media: go('media'), seo: go('seo'), req: go('req'), settings: go('settings'), users: go('users'), model: go('model'),
         pageNew: () => { this.flash('New page created as a draft'); set({ scr: 'pageEdit', pe: 0, peTab: 'content' }); }, doctorNew: openDoc(null), condNew: openCond(null) },
-      signOut: go('login'),
+      signOut: () => { try { localStorage.removeItem('bq-cms-session'); } catch (e) {} set({ session: null, scr: 'login', lgErr: '', lgPass: '' }); },
+      nh, noAccess, roCls: ro ? 'ro' : '', roBanner: ro, me: { name: session.name, ini: session.ini, role: myRole.name },
+      roTitle: curLevel === 'Review' ? 'Review only' : 'View only',
+      roText: curLevel === 'Review' ? 'You can read this area and approve changes, but not edit content.' : 'You can see everything in this area, but you cannot add, edit, publish or delete.',
       toast: { on: !!s.toast, text: s.toast || '' }
     };
 
     // ---------- login
-    out.lg = { mail: s.lgMail != null ? s.lgMail : 'sarah@relevancy.agency', pass: s.lgPass != null ? s.lgPass : 'password', onMail: (e) => set({ lgMail: e.target.value }), onPass: (e) => set({ lgPass: e.target.value }), keep: s.lgKeep ? 'true' : 'false', keepCls: s.lgKeep ? 'on' : '', toggleKeep: () => set({ lgKeep: !s.lgKeep }), signIn: () => { set({ scr: 'dash' }); this.flash('Signed in as Sarah Jood'); } };
+    const signIn = () => {
+      const mail = (s.lgMail || '').trim().toLowerCase(), pass = s.lgPass || '';
+      const acc = ACCOUNTS.find((a) => a.email === mail && a.pass === pass);
+      if (!acc) { set({ lgErr: mail && pass ? 'The email or password is not correct.' : 'Enter your work email and password.' }); return; }
+      const ses = { email: acc.email, name: acc.name, ini: acc.ini, role: acc.role };
+      try { localStorage.setItem('bq-cms-session', JSON.stringify(ses)); } catch (e) {}
+      set({ session: ses, scr: 'dash', lgErr: '', lgPass: '' }); this.flash('Signed in as ' + acc.name + ' (' + acc.role + ')');
+    };
+    out.lg = { mail: s.lgMail || '', pass: s.lgPass || '', onMail: (e) => set({ lgMail: e.target.value, lgErr: '' }), onPass: (e) => set({ lgPass: e.target.value, lgErr: '' }), keep: s.lgKeep ? 'true' : 'false', keepCls: s.lgKeep ? 'on' : '', toggleKeep: () => set({ lgKeep: !s.lgKeep }), signIn, sso: () => set({ lgErr: 'Single sign-on is connected in the live build. Use your email and password here.' }), hasErr: !!s.lgErr, err: s.lgErr || '' };
 
     // ---------- dashboard
     const nCond = conds.filter((c) => c.kind === 'Condition').length;
@@ -1060,20 +1103,34 @@ class Component extends DCLogic {
     // ---------- users
     const usTab = s.usTab || INIT.usTab || 'users';
     const users = s.users || USERS;
-    const roleCls = { Administrator: 'navy', 'Content editor': 'info', 'SEO specialist': 'info', 'Medical reviewer': 'warn', 'Patient services': 'gray' };
-    out.us = { invite: () => set({ inv: { name: '', mail: '', role: 'Content editor', tried: false } }),
-      tabs: [['users', 'Users', users.length], ['roles', 'Roles and permissions', ROLES.length]].map(([k, l, n]) => ({ label: l, n: String(n), cls: usTab === k ? 'on' : '', pick: () => set({ usTab: k }) })),
+    const roleCls = { Administrator: 'navy', 'Content editor': 'info', 'SEO specialist': 'info', 'Medical reviewer': 'warn', 'Patient services': 'gray', Viewer: 'gray' };
+    out.us = { invite: () => { if (ro) { this.flash(this._roMsg); return; } set({ inv: { name: '', mail: '', role: 'Viewer', tried: false } }); },
+      tabs: [['users', 'Users', users.length], ['roles', 'Roles and permissions', roles.length]].map(([k, l, n]) => ({ label: l, n: String(n), cls: usTab === k ? 'on' : '', pick: () => set({ usTab: k }) })),
       isUsers: usTab === 'users', isRoles: usTab === 'roles',
-      rows: users.map((u, i) => ({ ini: u.ini, name: u.name, mail: u.mail, role: u.role, roleCls: roleCls[u.role] || 'gray', tfa: u.tfa, tfaCls: u.tfa === 'On' ? 'ok' : 'warn', last: u.last, status: u.status, stCls: u.status === 'Active' ? 'ok' : 'warn', del: () => set({ cf: { title: 'Remove ' + u.name + '?', text: 'They will lose access to the CMS immediately. Their past edits stay in the audit log.', kind: 'user', i } }) })),
-      roleNames: ROLES.map((r) => r[0]), matrix: MATRIX.map(([a, c]) => ({ area: a, cells: c.map((x) => ({ label: x || 'No access', cls: x === 'Full' ? 'p-full' : x === 'Edit' ? 'p-edit' : x === 'Review' ? 'p-rev' : x === 'View' ? 'p-view' : 'p-none' })) })) };
+      rows: users.map((u, i) => ({ ini: u.ini, name: u.name, mail: u.mail, role: u.role, roleCls: roleCls[u.role] || 'gray', tfa: u.tfa, tfaCls: u.tfa === 'On' ? 'ok' : 'warn', last: u.last, status: u.status, stCls: u.status === 'Active' ? 'ok' : 'warn', del: () => ro ? this.flash(this._roMsg) : set({ cf: { title: 'Remove ' + u.name + '?', text: 'They will lose access to the CMS immediately. Their past edits stay in the audit log.', kind: 'user', i } }) })),
+      newRole: () => { if (ro) { this.flash(this._roMsg); return; } set({ rm: { i: null, name: '', hint: '', perms: BASE_ROLES[5].perms.slice(), tried: false } }); },
+      nRoles: String(roles.length), minW: String(240 + roles.length * 110),
+      roleHeads: roles.map((r, i) => ({ name: r.name, custom: i >= BASE_ROLES.length, edit: () => { if (ro) { this.flash(this._roMsg); return; } set({ rm: { i: i - BASE_ROLES.length, name: r.name, hint: r.hint, perms: r.perms.slice(), tried: false } }); } })),
+      matrix: AREAS.map((a, ai) => ({ area: a, cells: roles.map((r) => r.perms[ai]).map((x) => ({ label: x || 'No access', cls: x === 'Full' ? 'p-full' : x === 'Edit' ? 'p-edit' : x === 'Review' ? 'p-rev' : x === 'View' ? 'p-view' : 'p-none' })) })) };
     const inv = s.inv;
     if (inv) {
       const mailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inv.mail);
       out.inv = { open: true, close: () => set({ inv: null }), name: inv.name, mail: inv.mail, onName: (e) => set({ inv: Object.assign({}, inv, { name: e.target.value }) }), onMail: (e) => set({ inv: Object.assign({}, inv, { mail: e.target.value }) }),
         nameBad: inv.tried && !inv.name ? 'bad' : '', mailBad: inv.tried && !mailOk ? 'bad' : '',
-        roles: ROLES.map(([l, h]) => ({ label: l, hint: h, cls: inv.role === l ? 'on' : '', selCls: inv.role === l ? 'sel' : '', pick: () => set({ inv: Object.assign({}, inv, { role: l }) }) })),
+        roles: roles.map((r) => [r.name, r.hint]).map(([l, h]) => ({ label: l, hint: h, cls: inv.role === l ? 'on' : '', selCls: inv.role === l ? 'sel' : '', pick: () => set({ inv: Object.assign({}, inv, { role: l }) }) })),
         send: () => { if (!inv.name || !mailOk) { set({ inv: Object.assign({}, inv, { tried: true }) }); return; } const ini = inv.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(); set({ users: users.concat([{ ini, name: inv.name, mail: inv.mail, role: inv.role, tfa: 'Off', last: 'Invited just now', status: 'Pending' }]), inv: null, usTab: 'users' }); this.flash('Invitation sent to ' + inv.mail); } };
     } else out.inv = { open: false };
+    const rm = s.rm;
+    if (rm) {
+      const custom = s.roles || [];
+      const setRm = (patch) => set({ rm: Object.assign({}, rm, patch) });
+      out.rm = { open: true, title: rm.i == null ? 'Create a custom role' : 'Edit ' + rm.name, saveLabel: rm.i == null ? 'Create role' : 'Save role', close: () => set({ rm: null }),
+        name: rm.name, hint: rm.hint, onName: (e) => setRm({ name: e.target.value }), onHint: (e) => setRm({ hint: e.target.value }), nameBad: rm.tried && !rm.name.trim() ? 'bad' : '',
+        presets: [['Viewer', 5], ['Content editor', 1], ['SEO specialist', 2]].map(([l, k]) => ({ label: 'Like ' + l, pick: () => setRm({ perms: BASE_ROLES[k].perms.slice() }) })),
+        rows: AREAS.map((a, ai) => ({ area: a, level: rm.perms[ai] || '', on: (e) => { const p = rm.perms.slice(); p[ai] = e.target.value; setRm({ perms: p }); } })),
+        canDel: rm.i != null, del: () => { this.publish({ roles: custom.filter((_, k) => k !== rm.i), rm: null }, 'Role deleted'); },
+        save: () => { const nm = rm.name.trim(); if (!nm || roles.some((r, k) => r.name.toLowerCase() === nm.toLowerCase() && k !== BASE_ROLES.length + (rm.i == null ? -99 : rm.i))) { setRm({ tried: true }); this.flash(nm ? 'A role with this name already exists' : 'Give the role a name'); return; } const n = custom.slice(); const rec = { name: nm, hint: rm.hint || 'Custom role', perms: rm.perms }; if (rm.i == null) n.push(rec); else n[rm.i] = rec; this.publish({ roles: n, rm: null, usTab: 'roles' }, 'Role ' + nm + ' saved'); } };
+    } else out.rm = { open: false };
 
     // ---------- confirm
     const cf = s.cf;
