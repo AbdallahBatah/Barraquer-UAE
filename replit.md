@@ -8,9 +8,11 @@ Set these under **Tools > Secrets**:
 
 - `STAGING_USER`: the staging username
 - `STAGING_PASSWORD`: the staging password
+- `ADMIN_ACCOUNTS`: who can sign in to `/admin/`, one line per person: `email | role | full name | password-hash`. Make each line with `python3 tools/hash_password.py` in the Shell (the password is never stored in plain text).
+- `SESSION_SECRET`: optional, a long random string. Changing it signs everyone out of the admin.
 - `SITE_ENV`: leave unset (staging). Set to `production` only on launch day.
 
-Without `STAGING_USER` and `STAGING_PASSWORD` the site answers 401 and stays closed.
+Without `STAGING_USER` and `STAGING_PASSWORD` the site answers 401 and stays closed. Without `ADMIN_ACCOUNTS` nobody can sign in to the admin.
 
 ## Start
 
@@ -32,6 +34,6 @@ The website opens at `/` in English. Arabic pages are under `/ar/` (for example 
 
 ## Current limitations
 
-- Admin publishing and sign-in are prototypes stored in browser localStorage. Real accounts and roles belong in Payload CMS.
+- Sign-in is checked by the server. Admin publishing is still a prototype stored in the browser (localStorage); in production it moves to Payload CMS with a database.
 - Appointment requests, newsletter and chat are front-end prototypes and do not send data anywhere.
 - Google Fonts require internet access.

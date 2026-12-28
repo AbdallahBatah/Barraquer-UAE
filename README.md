@@ -31,7 +31,7 @@ Designed by Relevancy Agency.
 The pages are static HTML. `server.py` serves them and protects the staging site.
 
 - **Locally:** `STAGING_USER=barraquer STAGING_PASSWORD=yourpass python3 server.py`, then open `http://localhost:5000/`.
-- **Replit:** set `STAGING_USER` and `STAGING_PASSWORD` in **Secrets**, then Run or Publish. Without them the staging site stays closed.
+- **Replit:** set `STAGING_USER`, `STAGING_PASSWORD` and `ADMIN_ACCOUNTS` in **Secrets**, then Run or Publish. Without them the site and the admin stay closed.
 
 The language toggle (العربية / English) is in the top bar of every page. The visitor's choice is remembered in the browser.
 
@@ -45,6 +45,13 @@ The language toggle (العربية / English) is in the top bar of every page. 
 - **301 map:** `seo/301-redirect-map.csv` lists the current barraquer.com/en-uae and /ar-uae URLs and their new addresses, for the Barraquer Spain team to set up.
 - **Launch day:** run `python3 tools/go_live.py` (add `--domain https://...` if the domain is not https://barraquer.ae), set `SITE_ENV=production` in Replit Secrets, commit and republish.
 
+## Security
+
+- Only page files are served (HTML, CSS, JS, images, fonts, sitemap, robots). Code, notes, the 301 map, hidden files and folder listings return 404.
+- Headers on every response: HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy` and a Content Security Policy (`frame-ancestors`, `object-src`, `base-uri`, `form-action`).
+- The admin is always `noindex` and `no-store`. Sign-in refuses cross-site requests and non-JSON posts.
+- Keep this repository private: it holds the site code, but never put passwords or keys in it.
+
 ## Admin panel and live link
 
 Open `admin.html` (or `/admin/`). Publishing in the admin updates the website pages straight away, in English and Arabic:
@@ -55,7 +62,7 @@ Open `admin.html` (or `/admin/`). Publishing in the admin updates the website pa
 - Conditions and treatments: names in English and Arabic.
 - Media library: image alt text in English and Arabic.
 
-**Sign in and roles.** Accounts in this prototype: `sarah@relevancy.agency` (Administrator) and `viewer@relevancy.agency` (Viewer, view only). Roles: Administrator, Content editor, SEO specialist, Medical reviewer, Patient services, Viewer, plus custom roles created under Users and roles > Create custom role, with a level per area (No access, View, Review, Edit, Full). A Viewer sees every area except appointment requests (patient data) and cannot add, edit, publish or delete. In production, accounts, passwords and roles live in Payload CMS (access control per collection), not in the page.
+**Sign in and roles.** No usernames or passwords are stored in the pages or in this repository. `server.py` checks sign-in against the `ADMIN_ACCOUNTS` secret (password hashes only, made with `python3 tools/hash_password.py`), keeps the session in a signed, HttpOnly cookie that page scripts cannot read, signs people out after 8 hours (7 days with "keep me signed in"), and locks sign-in for 15 minutes after 5 wrong attempts. Signed out, `/admin/` returns only the small sign-in page, never the admin code. Roles: Administrator, Content editor, SEO specialist, Medical reviewer, Patient services and Viewer (view only, no appointment requests). Custom roles can be designed under Users and roles. In production, accounts and roles move to Payload CMS.
 
 In this prototype the published content is stored in the browser (`localStorage`, keys `bq-cms` and `bq-cms-state`), so changes appear in the same browser, including in other open tabs. **Reset website content** in Site settings, General, restores the original content. In the production build, the same screens map to Payload CMS collections and globals (see the Developer handoff screen) and changes are saved to the database for every visitor.
 

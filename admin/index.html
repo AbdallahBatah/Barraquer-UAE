@@ -204,15 +204,15 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
   <div class="lg-l">
     <img src="../assets/logo-h-blue.svg" alt="Barraquer UAE Eye Hospital" style="height: 40px; width: auto; align-self: flex-start">
     <div style="margin: auto 0; max-width: 420px; width: 100%; display: flex; flex-direction: column; gap: 22px; padding: 40px 0">
-      <div><span class="pill info">Content management system</span><h1 class="h1" style="font-size: 34px; margin-top: 16px">Sign in to the website admin</h1><p class="sub">Manage pages, doctors, conditions, SEO and site settings for barraquer UAE in English and Arabic.</p></div>
-      <div class="fld"><label class="lbl" for="lg-mail">Work email</label><input id="lg-mail" class="inp" type="email" value="{{lg.mail}}" onChange="{{lg.onMail}}" placeholder="e.g. name@company.com" style="height: 48px"></div>
-      <div class="fld"><label class="lbl" for="lg-pass">Password <button type="button" class="link" style="font-size: 13px">Forgot password?</button></label><input id="lg-pass" class="inp" type="password" value="{{lg.pass}}" onChange="{{lg.onPass}}" placeholder="Enter your password" style="height: 48px"></div>
+      <div><span class="pill info">Content management system</span><h1 class="h1" style="font-size: 34px; margin-top: 16px">Sign in to the website admin</h1><p class="sub">Manage pages, doctors, conditions, SEO and site settings for Barraquer UAE in English and Arabic.</p></div>
+      <div class="fld"><label class="lbl" for="lg-mail">Work email</label><input id="lg-mail" class="inp" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" value="{{lg.mail}}" onChange="{{lg.onMail}}" placeholder="e.g. name@company.com" style="height: 48px"></div>
+      <div class="fld"><label class="lbl" for="lg-pass">Password <button type="button" class="link" style="font-size: 13px" onClick="{{lg.forgot}}">Forgot password?</button></label><input id="lg-pass" class="inp" type="password" autocomplete="current-password" maxlength="200" value="{{lg.pass}}" onChange="{{lg.onPass}}" placeholder="Enter your password" style="height: 48px"></div>
       <label class="row" style="font-size: 13.5px; color: #4B5868; cursor: pointer"><button type="button" class="tgl {{lg.keepCls}}" onClick="{{lg.toggleKeep}}" aria-pressed="{{lg.keep}}"></button>Keep me signed in on this device</label>
       <sc-if value="{{lg.hasErr}}" hint-placeholder-val="{{ false }}"><p class="aferr" role="alert" style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #FDECEC; color: #B42A31; font-size: 13.5px; font-weight: 600">{{lg.err}}</p></sc-if>
       <button type="button" class="btn pri" style="height: 50px; font-size: 15px" onClick="{{lg.signIn}}">Sign in<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <div class="row" style="gap: 12px; color: #6B7889; font-size: 12.5px"><span style="flex: 1; height: 1px; background: #E3E8EF"></span>or<span style="flex: 1; height: 1px; background: #E3E8EF"></span></div>
       <button type="button" class="btn" style="height: 48px" onClick="{{lg.sso}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8.4 7.5 9.5 4.3-1.1 7.5-5 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Sign in with Microsoft 365 (SSO)</button>
-      <p class="hint">Two-step verification is required for administrators. Access is logged for patient data protection.</p>
+      <p class="hint">Access is limited to authorised Barraquer UAE and Relevancy staff. Five wrong attempts lock sign-in for 15 minutes.</p>
     </div>
     <p class="muted" style="margin: 0">© Barraquer UAE Eye Hospital · Admin v1.0 · Built by Relevancy Agency</p>
   </div>
@@ -256,7 +256,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:36px;background
 
 <!-- ============ DASHBOARD ============ -->
 <sc-if value="{{sc.dash}}" hint-placeholder-val="{{ false }}">
-  <div class="phead"><div><h1 class="h1">Good afternoon, Sarah</h1><p class="sub">Here is what needs attention across the Barraquer UAE website today.</p></div>
+  <div class="phead"><div><h1 class="h1">{{me.greet}}</h1><p class="sub">Here is what needs attention across the Barraquer UAE website today.</p></div>
     <div class="row wrap"><button type="button" class="btn" onClick="{{go.pageNew}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New page</button><button type="button" class="btn" onClick="{{go.doctorNew}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add doctor</button><button type="button" class="btn pri" onClick="{{go.condNew}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add condition or treatment</button></div></div>
   <div class="g4">
     <sc-for list="{{kpis}}" as="k" hint-placeholder-count="4">
@@ -724,12 +724,14 @@ const BASE_ROLES = [
   { name: 'Patient services', hint: 'Appointment requests only', perms: ['', 'View', '', '', '', '', 'Full', '', ''] },
   { name: 'Viewer', hint: 'Sees what happens across the website and the CMS, cannot change anything. No patient data', perms: ['View', 'View', 'View', 'View', 'View', 'View', '', 'View', 'View'] }
 ];
-const ACCOUNTS = [
-  { email: 'sarah@relevancy.agency', pass: 'Relevancy@2026', name: 'Sarah Jood', ini: 'SJ', role: 'Administrator' },
-  { email: 'viewer@relevancy.agency', pass: 'BarraquerView@2026', name: 'Viewer', ini: 'VW', role: 'Viewer' }
-];
+// No accounts or passwords live in this page. On the website, sign-in is checked by the server (server.py, accounts in Replit Secrets)
+// and the session is an HttpOnly cookie this script cannot read. Outside a web server (design canvas) the screens run as a demo.
+const LIVE = /^https?:$/.test(location.protocol);
+const DEMO_SESSION = { email: 'demo@example.com', name: 'Design preview', ini: 'DP', role: 'Administrator', demo: true };
+const api = (path, body) => fetch('/admin/api/' + path, { method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined })
+  .then((r) => r.json().catch(() => ({})).then((j) => ({ ok: r.ok, status: r.status, j })));
 const AREA_OF = { pages: 0, pageEdit: 0, doctors: 1, tax: 2, news: 3, media: 4, seo: 5, req: 6, settings: 7, users: 8 };
-const readSession = () => { try { const v = JSON.parse(localStorage.getItem('bq-cms-session') || 'null'); return v && v.role ? v : null; } catch (e) { return null; } };
+const readSession = () => (LIVE ? null : DEMO_SESSION);
 const MODEL = [
   { name: 'Pages', slug: 'collection: pages', kind: 'Collection', fields: [['title', 'text, localized'], ['slug', 'text, unique, localized'], ['layout', 'blocks: hero, eyeExplorer, services, story, facilities, doctorsList, steps, banner, newsList, richText, faq'], ['parent', 'relationship to pages (nested docs)'], ['meta', 'SEO group: title, description, image, canonical, noindex, schemaType'], ['status', 'draft or published, versions, scheduled publish']] },
   { name: 'Doctors', slug: 'collection: doctors', kind: 'Collection', fields: [['name, jobTitle, focus, bio', 'text and rich text, localized'], ['photo', 'upload to media, required'], ['specialties', 'relationship to specialties, hasMany'], ['languages, linkedIn', 'text'], ['showOnHomepage, acceptsOnlineBooking', 'checkbox'], ['order', 'number, used for sorting']] },
@@ -778,9 +780,11 @@ class Component extends DCLogic {
   componentDidMount() {
     const load = () => { try { const v = JSON.parse(localStorage.getItem('bq-cms-state') || 'null'); if (v && typeof v === 'object') this.setState(v); } catch (e) {} };
     load();
-    const ses = readSession(); if (ses) this.setState({ session: ses });
+    try { localStorage.removeItem('bq-cms-session'); } catch (e) {}
+    if (!LIVE) this.setState({ session: DEMO_SESSION });
+    else api('me').then((r) => { if (r.ok && r.j && r.j.role) this.setState({ session: r.j, scr: (this.state || {}).scr && this.state.scr !== 'login' ? this.state.scr : (INIT.scr === 'login' ? 'dash' : INIT.scr) }); else location.replace('/admin/'); }).catch(() => this.setState({ session: null }));
     this._onStore = (e) => {
-      if (e.key === 'bq-cms-session') { this.setState({ session: readSession() }); return; } if (e.key === 'bq-cms-state') { if (!e.newValue) { const blank = {}; SAVE_KEYS.forEach((k) => { blank[k] = undefined; }); this.setState(blank); } else load(); } };
+if (e.key === 'bq-cms-state') { if (!e.newValue) { const blank = {}; SAVE_KEYS.forEach((k) => { blank[k] = undefined; }); this.setState(blank); } else load(); } };
     window.addEventListener('storage', this._onStore);
     if (INIT.toast) this.flash(INIT.toast);
   }
@@ -804,7 +808,7 @@ class Component extends DCLogic {
   st() { return this.state || {}; }
   renderVals() {
     const s = this.st();
-    const scr = s.scr || INIT.scr;
+    const scr = LIVE && !s.session ? 'login' : (s.scr || INIT.scr);
     const set = (patch) => this.setState(patch);
     const go = (k, extra) => () => set(Object.assign({ scr: k, dd: null, cd: null, inv: null, cf: null }, extra || {}));
     const doctors = s.doctors || defDoctors();
@@ -833,9 +837,9 @@ class Component extends DCLogic {
     const stCls = { New: 'bad', Contacted: 'warn', Booked: 'ok', Closed: 'gray' };
     const newReq = reqs.filter((r) => r.status === 'New').length;
 
-    const session = s.session || readSession() || { name: 'Sarah Jood', ini: 'SJ', role: 'Administrator', email: 'sarah@relevancy.agency' };
+    const session = s.session || readSession() || { name: '', ini: '', role: '', email: '' };
     const roles = BASE_ROLES.concat(s.roles || []);
-    const myRole = roles.find((r) => r.name === session.role) || BASE_ROLES[0];
+    const myRole = roles.find((r) => r.name === session.role) || { name: session.role || 'No role', hint: '', perms: AREAS.map(() => '') };
     const level = (area) => (area == null ? 'Full' : myRole.perms[area] || '');
     const curLevel = level(AREA_OF[scr]);
     const noAccess = scr !== 'login' && curLevel === '';
@@ -856,8 +860,8 @@ class Component extends DCLogic {
       cnt: { pages: String(PG.length), doctors: String(doctors.length), conds: String(conds.length), seoIssues: String(seoIssueCount), newReq: String(newReq) },
       go: { dash: go('dash'), pages: go('pages'), doctors: go('doctors'), tax: go('tax'), news: go('news'), media: go('media'), seo: go('seo'), req: go('req'), settings: go('settings'), users: go('users'), model: go('model'),
         pageNew: () => { this.flash('New page created as a draft'); set({ scr: 'pageEdit', pe: 0, peTab: 'content' }); }, doctorNew: openDoc(null), condNew: openCond(null) },
-      signOut: () => { try { localStorage.removeItem('bq-cms-session'); } catch (e) {} set({ session: null, scr: 'login', lgErr: '', lgPass: '' }); },
-      nh, noAccess, roCls: ro ? 'ro' : '', roBanner: ro, me: { name: session.name, ini: session.ini, role: myRole.name },
+      signOut: () => { if (LIVE) { api('logout', {}).catch(() => {}).then(() => location.replace('/admin/')); return; } set({ session: null, scr: 'login', lgErr: '', lgPass: '', lgMail: '' }); },
+      nh, noAccess, roCls: ro ? 'ro' : '', roBanner: ro, me: { name: session.name, ini: session.ini, role: myRole.name, greet: (() => { const h = new Date().getHours(); return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + (session.name && !session.demo ? ', ' + session.name.split(' ')[0] : ''); })() },
       roTitle: curLevel === 'Review' ? 'Review only' : 'View only',
       roText: curLevel === 'Review' ? 'You can read this area and approve changes, but not edit content.' : 'You can see everything in this area, but you cannot add, edit, publish or delete.',
       toast: { on: !!s.toast, text: s.toast || '' }
@@ -865,14 +869,17 @@ class Component extends DCLogic {
 
     // ---------- login
     const signIn = () => {
+      if (s.lgBusy) return;
       const mail = (s.lgMail || '').trim().toLowerCase(), pass = s.lgPass || '';
-      const acc = ACCOUNTS.find((a) => a.email === mail && a.pass === pass);
-      if (!acc) { set({ lgErr: mail && pass ? 'The email or password is not correct.' : 'Enter your work email and password.' }); return; }
-      const ses = { email: acc.email, name: acc.name, ini: acc.ini, role: acc.role };
-      try { localStorage.setItem('bq-cms-session', JSON.stringify(ses)); } catch (e) {}
-      set({ session: ses, scr: 'dash', lgErr: '', lgPass: '' }); this.flash('Signed in as ' + acc.name + ' (' + acc.role + ')');
+      if (!mail || !pass) { set({ lgErr: 'Enter your work email and password.' }); return; }
+      if (!LIVE) { set({ session: DEMO_SESSION, scr: 'dash', lgErr: '', lgPass: '', lgMail: '' }); this.flash('Design preview: no real accounts here'); return; }
+      set({ lgBusy: true, lgErr: '' });
+      api('login', { email: mail, password: pass, keep: !!s.lgKeep }).then((r) => {
+        if (r.ok && r.j && r.j.role) { set({ session: r.j, scr: INIT.scr === 'login' ? 'dash' : INIT.scr, lgErr: '', lgPass: '', lgMail: '', lgBusy: false }); this.flash('Signed in as ' + r.j.name + ' (' + r.j.role + ')'); }
+        else set({ lgBusy: false, lgPass: '', lgErr: r.status === 429 ? 'Too many attempts. Try again in 15 minutes.' : r.status === 503 ? 'Sign-in is not set up on this server yet.' : 'The email or password is not correct.' });
+      }).catch(() => set({ lgBusy: false, lgPass: '', lgErr: 'Sign-in is not available right now. Try again.' }));
     };
-    out.lg = { mail: s.lgMail || '', pass: s.lgPass || '', onMail: (e) => set({ lgMail: e.target.value, lgErr: '' }), onPass: (e) => set({ lgPass: e.target.value, lgErr: '' }), keep: s.lgKeep ? 'true' : 'false', keepCls: s.lgKeep ? 'on' : '', toggleKeep: () => set({ lgKeep: !s.lgKeep }), signIn, sso: () => set({ lgErr: 'Single sign-on is connected in the live build. Use your email and password here.' }), hasErr: !!s.lgErr, err: s.lgErr || '' };
+    out.lg = { mail: s.lgMail || '', pass: s.lgPass || '', onMail: (e) => set({ lgMail: e.target.value, lgErr: '' }), onPass: (e) => set({ lgPass: e.target.value, lgErr: '' }), keep: s.lgKeep ? 'true' : 'false', keepCls: s.lgKeep ? 'on' : '', toggleKeep: () => set({ lgKeep: !s.lgKeep }), signIn, sso: () => set({ lgErr: 'Single sign-on is connected in the live build. Use your email and password here.' }), forgot: () => set({ lgErr: 'Ask your website administrator to reset your password.' }), hasErr: !!s.lgErr, err: s.lgErr || '' };
 
     // ---------- dashboard
     const nCond = conds.filter((c) => c.kind === 'Condition').length;
@@ -1118,7 +1125,7 @@ class Component extends DCLogic {
       out.inv = { open: true, close: () => set({ inv: null }), name: inv.name, mail: inv.mail, onName: (e) => set({ inv: Object.assign({}, inv, { name: e.target.value }) }), onMail: (e) => set({ inv: Object.assign({}, inv, { mail: e.target.value }) }),
         nameBad: inv.tried && !inv.name ? 'bad' : '', mailBad: inv.tried && !mailOk ? 'bad' : '',
         roles: roles.map((r) => [r.name, r.hint]).map(([l, h]) => ({ label: l, hint: h, cls: inv.role === l ? 'on' : '', selCls: inv.role === l ? 'sel' : '', pick: () => set({ inv: Object.assign({}, inv, { role: l }) }) })),
-        send: () => { if (!inv.name || !mailOk) { set({ inv: Object.assign({}, inv, { tried: true }) }); return; } const ini = inv.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(); set({ users: users.concat([{ ini, name: inv.name, mail: inv.mail, role: inv.role, tfa: 'Off', last: 'Invited just now', status: 'Pending' }]), inv: null, usTab: 'users' }); this.flash('Invitation sent to ' + inv.mail); } };
+        send: () => { if (!inv.name || !mailOk) { set({ inv: Object.assign({}, inv, { tried: true }) }); return; } const ini = inv.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase(); set({ users: users.concat([{ ini, name: inv.name, mail: inv.mail, role: inv.role, tfa: 'Off', last: 'Invited just now', status: 'Pending' }]), inv: null, usTab: 'users' }); this.flash(LIVE ? 'Added to the list. To give ' + inv.mail + ' a sign-in, add the account in Replit Secrets (ADMIN_ACCOUNTS).' : 'Invitation sent to ' + inv.mail); } };
     } else out.inv = { open: false };
     const rm = s.rm;
     if (rm) {

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Sign in | Barraquer UAE website admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700&amp;display=swap">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:'Hanken Grotesk',system-ui,sans-serif;color:#14243A;background:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  main{display:flex;flex-direction:column;justify-content:center;padding:56px clamp(24px,5vw,72px);max-width:560px;width:100%}
+  .logo{width:200px;height:auto;margin-bottom:40px}
+  .tag{align-self:flex-start;display:inline-block;padding:5px 10px;border-radius:999px;background:#EAF1FA;color:#245A99;font-size:12.5px;font-weight:600;margin-bottom:14px}
+  h1{font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:32px;line-height:1.15;letter-spacing:-.02em;margin:0 0 10px}
+  .sub{color:#5B6878;font-size:14.5px;line-height:1.55;margin:0 0 28px}
+  label{display:block;font-weight:600;font-size:13.5px;margin:0 0 7px}
+  input[type=email],input[type=password]{width:100%;height:48px;border:1px solid #D5DDE7;border-radius:12px;padding:0 14px;font:inherit;font-size:15px;color:inherit;background:#fff}
+  input:focus{outline:none;border-color:#245A99;box-shadow:0 0 0 3px rgba(36,90,153,.18)}
+  .fld{margin-bottom:18px}
+  .keep{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#4B5868;margin:4px 0 22px;cursor:pointer}
+  .keep input{width:18px;height:18px;accent-color:#245A99}
+  button{width:100%;height:50px;border:0;border-radius:12px;background:#245A99;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+  button:hover{background:#1D4A80}
+  button[disabled]{opacity:.6;cursor:progress}
+  .err{display:none;margin:0 0 16px;padding:12px 14px;border-radius:12px;background:#FDECEC;color:#B42A31;font-size:13.5px;font-weight:600}
+  .err.on{display:block}
+  .note{margin:22px 0 0;color:#6B7787;font-size:12.5px;line-height:1.5}
+  aside{margin:16px;border-radius:22px;background:#14243A url('../assets/facade-tower.webp') center/cover;position:relative;overflow:hidden}
+  aside::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,36,58,.05) 40%,rgba(20,36,58,.85))}
+  aside p{position:absolute;left:40px;right:40px;bottom:40px;margin:0;color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:26px;font-weight:600;line-height:1.25;z-index:1}
+  @media (max-width:900px){body{grid-template-columns:1fr}aside{display:none}main{margin:0 auto}}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../assets/logo-h-blue.svg" alt="Barraquer UAE Eye Hospital">
+  <span class="tag">Content management system</span>
+  <h1>Sign in to the website admin</h1>
+  <p class="sub">Manage pages, doctors, conditions, SEO and site settings for Barraquer UAE in English and Arabic.</p>
+  <form id="f" novalidate>
+    <p class="err" id="err" role="alert" aria-live="assertive"></p>
+    <div class="fld"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" required placeholder="e.g. name@company.com"></div>
+    <div class="fld"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="200" required placeholder="Enter your password"></div>
+    <label class="keep"><input id="keep" type="checkbox">Keep me signed in on this device for 7 days</label>
+    <button id="go" type="submit">Sign in</button>
+  </form>
+  <p class="note">Access is limited to authorised Barraquer UAE and Relevancy staff. Five wrong attempts lock sign-in for 15 minutes. Forgot your password? Ask your website administrator to reset it.</p>
+</main>
+<aside aria-hidden="true"><p>One place to keep every page, doctor and condition accurate, in both languages.</p></aside>
+<script>
+  (function () {
+    try { localStorage.removeItem('bq-cms-session'); } catch (e) {}
+    var f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
+    var pw = document.getElementById('password');
+    function show(t) { err.textContent = t; err.classList.add('on'); }
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var email = document.getElementById('email').value.trim().toLowerCase(), pass = pw.value;
+      if (!email || !pass) { show('Enter your work email and password.'); return; }
+      go.disabled = true; go.textContent = 'Signing in…'; err.classList.remove('on');
+      fetch('/admin/api/login', { method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email, password: pass, keep: document.getElementById('keep').checked }) })
+        .then(function (r) {
+          if (r.ok) { location.replace('/admin/'); return; }
+          pw.value = '';
+          show(r.status === 429 ? 'Too many attempts. Try again in 15 minutes.'
+             : r.status === 503 ? 'Sign-in is not set up on this server yet.'
+             : 'The email or password is not correct.');
+        })
+        .catch(function () { pw.value = ''; show('Sign-in is not available right now. Try again.'); })
+        .then(function () { go.disabled = false; go.textContent = 'Sign in'; });
+    });
+  })();
+</script>
+</body>
+</html>
