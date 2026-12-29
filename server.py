@@ -68,16 +68,27 @@ def check_password(password, stored):
 
 
 def load_accounts():
-    out = {}
-    raw = os.environ.get("ADMIN_ACCOUNTS", "")
-    for line in raw.replace(";", "\n").splitlines():
-        parts = [p.strip() for p in line.split("|", 3)]
-        if len(parts) != 4 or not parts[0] or not parts[3].startswith("pbkdf2_sha256$"):
-            continue  # plain-text passwords are refused on purpose
-        email, role, name, pw = parts
-        if role not in ROLES:
+    """Read ADMIN_ACCOUNTS. Accepts one account per line or separated by ';', with or without quotes."""
+    out, notes = {}, []
+    raw = os.environ.get("ADMIN_ACCOUNTS", "").strip().strip('"').strip("'")
+    if not raw:
+        notes.append("ADMIN_ACCOUNTS is empty or missing in Secrets")
+    for k, line in enumerate([x for x in raw.replace(";", "\n").splitlines() if x.strip()], 1):
+        parts = [p.strip().strip('"').strip("'") for p in line.split("|", 3)]
+        if len(parts) != 4:
+            notes.append(f"account {k}: needs 4 parts separated by |, found {len(parts)}")
             continue
-        out[email.lower()] = {"email": email.lower(), "role": role, "name": name or email, "pw": pw}
+        email, role, name, pw = parts
+        role = next((r for r in ROLES if r.lower() == role.lower()), role)
+        if role not in ROLES:
+            notes.append(f"account {k}: unknown role '{role}'")
+            continue
+        if not pw.startswith("pbkdf2_sha256$") or pw.count("$") != 3:
+            notes.append(f"account {k}: the last part must be a pbkdf2_sha256 hash from tools/hash_password.py")
+            continue
+        out[email.lower()] = {"email": email.lower(), "role": role, "name": name or email, "pw": pw.split()[0]}
+    for n in notes:
+        print("ADMIN_ACCOUNTS:", n)  # shown in Replit logs, never the values
     return out
 
 
