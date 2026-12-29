@@ -30,14 +30,14 @@ Designed by Relevancy Agency.
 
 The pages are static HTML. `server.py` serves them and protects the staging site.
 
-- **Locally:** `STAGING_USER=barraquer STAGING_PASSWORD=yourpass python3 server.py`, then open `http://localhost:5000/`.
-- **Replit:** set `STAGING_USER`, `STAGING_PASSWORD` and `ADMIN_ACCOUNTS` in **Secrets**, then Run or Publish. Without them the site and the admin stay closed.
+- **Locally:** `python3 server.py`, then open `http://localhost:5000/`.
+- **Replit:** set `ADMIN_ACCOUNTS` in **Secrets** (and `STAGING_USER` / `STAGING_PASSWORD` only for `SITE_ENV=staging`), then Run or Publish.
 
 The language toggle (العربية / English) is in the top bar of every page. The visitor's choice is remembered in the browser.
 
 ## Staging, SEO and launch (Barraquer Spain requirements)
 
-- **Staging is closed to search engines:** password (HTTP Basic Auth from `server.py`), `X-Robots-Tag: noindex, nofollow` on every response, `<meta name="robots" content="noindex, nofollow" data-staging>` on every page, and `robots.txt` with `Disallow: /`.
+- **Before launch the site is hidden from search engines:** optional site password (`SITE_ENV=staging`), `X-Robots-Tag: noindex, nofollow` on every response, `<meta name="robots" content="noindex, nofollow" data-staging>` on every page, and `robots.txt` with `Disallow: /`.
 - **Geotargeting:** `hreflang` en-AE, ar-AE and x-default on every page and in `sitemap.xml`, pointing only to this site (never to barraquer.com). `content-language`, `geo.region` (AE-DU), `og:locale` en_AE / ar_AE.
 - **Schema (JSON-LD):** Hospital / MedicalOrganization with the Dubai address, phone, `areaServed` (UAE, Saudi Arabia, Kuwait, Qatar, Bahrain, Oman) and languages; WebPage or MedicalWebPage with `inLanguage`; MedicalCondition or MedicalProcedure on the 110 condition and treatment pages.
 - **No duplicates:** every page has its own title and description. The interactive timeline uses the History page as its canonical.

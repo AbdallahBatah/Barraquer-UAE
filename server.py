@@ -3,7 +3,7 @@
 Secrets (Replit > Tools > Secrets). Nothing secret is ever written in the code or in the pages.
 
   STAGING_USER / STAGING_PASSWORD
-      Password for the whole staging site (browser pop-up). Not used when SITE_ENV=production.
+      Only used when SITE_ENV=staging: a password for the whole site (browser pop-up).
   ADMIN_ACCOUNTS
       Who can sign in to /admin/. One account per line (or separated by ";"):
           email | role | full name | password-hash
@@ -12,7 +12,9 @@ Secrets (Replit > Tools > Secrets). Nothing secret is ever written in the code o
   SESSION_SECRET
       Optional. A long random string that signs admin sessions. Changing it signs everyone out.
   SITE_ENV
-      "staging" (default) or "production". Production opens the public pages to visitors and search engines.
+      "preview" (default): open to anyone with the link, hidden from search engines (noindex).
+      "staging": the same, plus a password for the whole site.
+      "production": open to visitors and search engines (run tools/go_live.py first).
       The admin always needs a sign-in and is never indexed.
 """
 import base64, hashlib, hmac, http.server, json, os, posixpath, secrets, socketserver, threading, time
@@ -20,8 +22,9 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 PORT = int(os.environ.get("PORT", "5000"))
-ENV = os.environ.get("SITE_ENV", "staging").strip().lower()
-LOCKED = ENV != "production"
+ENV = os.environ.get("SITE_ENV", "preview").strip().lower()
+LOCKED = ENV == "staging"          # password on the whole site
+NOINDEX = ENV != "production"      # hidden from search engines until launch
 STAGING_USER = os.environ.get("STAGING_USER", "")
 STAGING_PASSWORD = os.environ.get("STAGING_PASSWORD", "")
 
@@ -176,7 +179,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if k == "Strict-Transport-Security" and not self.https():
                 continue
             self.send_header(k, v)
-        if LOCKED or self.is_admin():
+        if NOINDEX or self.is_admin():
             self.send_header("X-Robots-Tag", "noindex, nofollow")
         if self.is_admin() or LOCKED:
             self.send_header("Cache-Control", "no-store")
@@ -337,6 +340,6 @@ class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
 
 
 if __name__ == "__main__":
-    print(f"Barraquer UAE on port {PORT}: {'staging (password protected)' if LOCKED else 'production'}; "
+    print(f"Barraquer UAE on port {PORT}: {ENV}{' (password protected)' if LOCKED else ''}{', noindex' if NOINDEX else ''}; "
           f"{len(ACCOUNTS)} admin account(s) loaded")
     Server(("0.0.0.0", PORT), Handler).serve_forever()

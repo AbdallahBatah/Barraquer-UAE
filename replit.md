@@ -6,13 +6,12 @@ Static Barraquer UAE hospital website and admin prototype, served by `server.py`
 
 Set these under **Tools > Secrets**:
 
-- `STAGING_USER`: the staging username
-- `STAGING_PASSWORD`: the staging password
+- `STAGING_USER` / `STAGING_PASSWORD`: only needed if `SITE_ENV=staging` (a password on the whole site)
 - `ADMIN_ACCOUNTS`: who can sign in to `/admin/`, one line per person: `email | role | full name | password-hash`. Make each line with `python3 tools/hash_password.py` in the Shell (the password is never stored in plain text).
 - `SESSION_SECRET`: optional, a long random string. Changing it signs everyone out of the admin.
-- `SITE_ENV`: leave unset (staging). Set to `production` only on launch day.
+- `SITE_ENV`: leave unset for preview (open with the link, hidden from Google). `staging` adds a site password. `production` only on launch day.
 
-Without `STAGING_USER` and `STAGING_PASSWORD` the site answers 401 and stays closed. Without `ADMIN_ACCOUNTS` nobody can sign in to the admin.
+Without `ADMIN_ACCOUNTS` nobody can sign in to the admin.
 
 ## Start
 
